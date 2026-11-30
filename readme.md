@@ -12,5 +12,5 @@ Application web qui calcule des boucles de randonnée à partir d'un point chois
 Puis ouvrir http://localhost:5173
 
 ## Groupe
-- Mathieu Inserra
-- Roxane Kramer
+- MathInse
+- roxanekramer
