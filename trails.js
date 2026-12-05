@@ -1,3 +1,6 @@
+import { Vertex } from './Vertex.js';
+import { Trail } from './Trail.js';
+
 export async function loadTrails(area) {
   const rectangle = area.xMin + ',' + area.yMin + ',' + area.xMax + ',' + area.yMax;
   let trails = [];
@@ -25,4 +28,13 @@ export async function loadTrails(area) {
     offset = offset + 200;
   } while (results.length === 200);
   return trails;
+}
+
+export function toTrail(result, altitudes) {
+  const geometry = result.geometry;
+  if (!geometry || geometry.type !== 'LineString' || geometry.coordinates.length !== altitudes.length) {
+    throw new Error('Géométrie invalide pour le chemin ' + result.id);
+  }
+  const vertices = geometry.coordinates.map((coordinate, index) => new Vertex(coordinate[0], coordinate[1], altitudes[index]));
+  return new Trail(result.id, result.properties.hikingtype, vertices);
 }
