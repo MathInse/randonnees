@@ -16,10 +16,12 @@ register(proj4);
 getProjection('EPSG:2056').setExtent([2420000, 1030000, 2900000, 1350000]);
 const resolutions = [4000, 3750, 3500, 3250, 3000, 2750, 2500, 2250, 2000, 1750, 1500, 1250, 1000, 750, 650,
   500, 250, 100, 50, 20, 10, 5, 2.5, 2, 1.5, 1, 0.5, 0.25, 0.1];
-const tileGrid = new TileGrid({
-  origin: [2420000, 1350000],
-  resolutions: resolutions
-});
+function createTileGrid(maxLevel) {
+  return new TileGrid({
+    origin: [2420000, 1350000],
+    resolutions: resolutions.slice(0, maxLevel + 1)
+  });
+}
 
 const map = new Map({
   target: 'map',
@@ -28,8 +30,15 @@ const map = new Map({
       source: new XYZ({
         url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/2056/{z}/{x}/{y}.jpeg',
         projection: 'EPSG:2056',
-        tileGrid: tileGrid,
+        tileGrid: createTileGrid(27),
         attributions: '© swisstopo'
+      })
+    }),
+    new TileLayer({
+      source: new XYZ({
+        url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swisstlm3d-wanderwege/default/current/2056/{z}/{x}/{y}.png',
+        projection: 'EPSG:2056',
+        tileGrid: createTileGrid(26)
       })
     })
   ],
