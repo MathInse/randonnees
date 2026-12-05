@@ -4,9 +4,17 @@ html, body {
   margin: 0;
   height: 100%;
 }
+body {
+  display: flex;
+  font-family: sans-serif;
+}
 #map {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 100%;
+  flex: 1;
+}
+#panel {
+  width: 300px;
+  padding: 16px;
+}
+h1 {
+  font-size: 20px;
 }
