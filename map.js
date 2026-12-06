@@ -5,6 +5,13 @@ import proj4 from 'proj4';
 import { register } from 'ol/proj/proj4.js';
 import { get as getProjection } from 'ol/proj.js';
 import TileGrid from 'ol/tilegrid/TileGrid.js';
+import VectorLayer from 'ol/layer/Vector.js';
+import VectorSource from 'ol/source/Vector.js';
+import Feature from 'ol/Feature.js';
+import LineString from 'ol/geom/LineString.js';
+import Point from 'ol/geom/Point.js';
+import { fromExtent } from 'ol/geom/Polygon.js';
+import { Style, Stroke, Fill, Circle as CircleStyle } from 'ol/style.js';
 
 proj4.defs(
   'EPSG:2056',
@@ -21,6 +28,8 @@ function createTileGrid(maxLevel) {
     resolutions: resolutions.slice(0, maxLevel + 1)
   });
 }
+
+const drawingSource = new VectorSource();
 
 export const map = new Map({
   target: 'map',
@@ -39,6 +48,9 @@ export const map = new Map({
         projection: 'EPSG:2056',
         tileGrid: createTileGrid(26)
       })
+    }),
+    new VectorLayer({
+      source: drawingSource
     })
   ],
   view: new View({
@@ -48,3 +60,38 @@ export const map = new Map({
     zoom: 15
   })
 });
+
+export function clearDrawing() {
+  drawingSource.clear();
+}
+
+export function drawRectangle(area) {
+  const feature = new Feature(fromExtent([area.xMin, area.yMin, area.xMax, area.yMax]));
+  feature.setStyle(new Style({
+    stroke: new Stroke({ color: 'black', width: 2 })
+  }));
+  drawingSource.addFeature(feature);
+}
+
+export function drawLine(coordinates, color, width) {
+  const feature = new Feature(new LineString(coordinates));
+  feature.setStyle(new Style({
+    stroke: new Stroke({ color: color, width: width })
+  }));
+  drawingSource.addFeature(feature);
+}
+
+export function drawPoint(coordinate, color, size) {
+  const feature = new Feature(new Point(coordinate));
+  feature.setStyle(new Style({
+    image: new CircleStyle({
+      radius: size,
+      fill: new Fill({ color: color })
+    })
+  }));
+  drawingSource.addFeature(feature);
+}
+
+export function zoomToArea(area) {
+  map.getView().fit([area.xMin, area.yMin, area.xMax, area.yMax], { padding: [20, 20, 20, 20] });
+}
