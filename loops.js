@@ -1,6 +1,6 @@
 import { Loop } from './Loop.js';
 
-function findFastestPaths(start, maxDuration) {
+function findFastestPaths(start, maxDuration, forbiddenTrails) {
   const durations = new Map();
   const previousEdges = new Map();
   const visited = new Set();
@@ -10,7 +10,7 @@ function findFastestPaths(start, maxDuration) {
     visited.add(current);
     for (const edge of current.edges) {
       const duration = durations.get(current) + edge.duration;
-      if (duration <= maxDuration && (!durations.has(edge.to) || duration < durations.get(edge.to))) {
+      if (!forbiddenTrails.has(edge.trailId) && duration <= maxDuration && (!durations.has(edge.to) || duration < durations.get(edge.to))) {
         durations.set(edge.to, duration);
         previousEdges.set(edge.to, edge);
       }
@@ -36,7 +36,7 @@ function pathTo(previousEdges, start, node) {
 }
 
 export function findLoop(start, maxDuration) {
-  const previousEdges = findFastestPaths(start, maxDuration / 2);
+  const previousEdges = findFastestPaths(start, maxDuration / 2, new Set());
   let bestLoop = new Loop([]);
   for (const node of previousEdges.keys()) {
     const path = pathTo(previousEdges, start, node);
@@ -49,7 +49,25 @@ export function findLoop(start, maxDuration) {
   return bestLoop;
 }
 
-export function isValidLoop(loop, start, maxDuration) {
+export function findLoopWithoutReuse(start, maxDuration) {
+  const previousEdges = findFastestPaths(start, maxDuration, new Set());
+  let bestLoop = new Loop([]);
+  for (const node of previousEdges.keys()) {
+    const path = pathTo(previousEdges, start, node);
+    const remainingDuration = maxDuration - new Loop(path).duration;
+    const usedTrails = new Set(path.map((edge) => edge.trailId));
+    const returnEdges = findFastestPaths(node, remainingDuration, usedTrails);
+    if (returnEdges.has(start)) {
+      const loop = new Loop(path.concat(pathTo(returnEdges, node, start)));
+      if (loop.length > bestLoop.length) {
+        bestLoop = loop;
+      }
+    }
+  }
+  return bestLoop;
+}
+
+export function isValidLoop(loop, start, maxDuration, noReuse) {
   const edges = loop.edges;
   if (edges.length === 0) {
     return true;
@@ -61,6 +79,9 @@ export function isValidLoop(loop, start, maxDuration) {
     if (edges[i].from !== edges[i - 1].to) {
       return false;
     }
+  }
+  if (noReuse && loop.trailCount !== edges.length) {
+    return false;
   }
   return loop.duration <= maxDuration;
 }

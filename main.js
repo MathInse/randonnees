@@ -2,10 +2,11 @@ import './style.css';
 import { map, clearDrawing, drawRectangle, drawLine, drawPoint } from './map.js';
 import { loadTrailsWithAltitudes } from './trails.js';
 import { Graph } from './Graph.js';
-import { findLoop, isValidLoop } from './loops.js';
+import { findLoop, findLoopWithoutReuse, isValidLoop } from './loops.js';
 
 const coordinatesElement = document.getElementById('coordinates');
 const durationElement = document.getElementById('duration');
+const noReuseElement = document.getElementById('noReuse');
 const computeButton = document.getElementById('compute');
 const statusElement = document.getElementById('status');
 const summaryElement = document.getElementById('summary');
@@ -21,13 +22,14 @@ function showLoop() {
     return;
   }
   const maxDuration = hours * 60;
-  const loop = findLoop(start, maxDuration);
+  const noReuse = noReuseElement.checked;
+  const loop = noReuse ? findLoopWithoutReuse(start, maxDuration) : findLoop(start, maxDuration);
   clearDrawing();
   drawRectangle(area);
-  if (!isValidLoop(loop, start, maxDuration)) {
+  if (!isValidLoop(loop, start, maxDuration, noReuse)) {
     summaryElement.textContent = 'Erreur : la boucle calculée n\'est pas valide.';
   } else if (loop.edges.length === 0) {
-    summaryElement.textContent = 'Aucune boucle possible en ' + hours + ' h.';
+    summaryElement.textContent = 'Aucune boucle trouvée en ' + hours + ' h.';
   } else {
     for (const edge of loop.edges) {
       drawLine(edge.vertices.map((vertex) => [vertex.e, vertex.n]), 'purple', 4);
@@ -65,6 +67,12 @@ async function loadAround(e, n) {
   loading = false;
 }
 
+function recompute() {
+  if (!loading && start !== null) {
+    showLoop();
+  }
+}
+
 map.on('click', (event) => {
   if (loading) {
     return;
@@ -73,8 +81,5 @@ map.on('click', (event) => {
   loadAround(event.coordinate[0], event.coordinate[1]);
 });
 
-computeButton.addEventListener('click', () => {
-  if (!loading && start !== null) {
-    showLoop();
-  }
-});
+computeButton.addEventListener('click', recompute);
+noReuseElement.addEventListener('change', recompute);
