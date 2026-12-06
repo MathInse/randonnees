@@ -1,5 +1,6 @@
 import { Vertex } from './Vertex.js';
 import { Trail } from './Trail.js';
+import { getAltitudes } from './altitudes.js';
 
 export async function loadTrails(area) {
   const rectangle = area.xMin + ',' + area.yMin + ',' + area.xMax + ',' + area.yMax;
@@ -37,4 +38,13 @@ export function toTrail(result, altitudes) {
   }
   const vertices = geometry.coordinates.map((coordinate, index) => new Vertex(coordinate[0], coordinate[1], altitudes[index]));
   return new Trail(result.id, result.properties.hikingtype, vertices);
+}
+
+export async function loadTrailsWithAltitudes(area) {
+  const results = await loadTrails(area);
+  const promises = results.map(async (result) => {
+    const altitudes = await getAltitudes(result.geometry.coordinates);
+    return toTrail(result, altitudes);
+  });
+  return Promise.all(promises);
 }

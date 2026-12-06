@@ -4,6 +4,9 @@ export class Trail {
   #id;
   #hikingType;
   #vertices;
+  #length = 0;
+  #ascent = 0;
+  #descent = 0;
 
   constructor(id, hikingType, vertices) {
     if (!Number.isInteger(id)) {
@@ -18,6 +21,17 @@ export class Trail {
     this.#id = id;
     this.#hikingType = hikingType;
     this.#vertices = Object.freeze(Array.from(vertices));
+    for (let i = 1; i < vertices.length; i++) {
+      const previous = vertices[i - 1];
+      const current = vertices[i];
+      this.#length = this.#length + Math.hypot(current.e - previous.e, current.n - previous.n);
+      const difference = current.h - previous.h;
+      if (difference > 0) {
+        this.#ascent = this.#ascent + difference;
+      } else {
+        this.#descent = this.#descent - difference;
+      }
+    }
   }
 
   get id() {
@@ -30,5 +44,21 @@ export class Trail {
 
   get vertices() {
     return this.#vertices;
+  }
+
+  get length() {
+    return this.#length;
+  }
+
+  get ascent() {
+    return this.#ascent;
+  }
+
+  get descent() {
+    return this.#descent;
+  }
+
+  get duration() {
+    return Math.max(1, Math.ceil(this.#length / 70 + (this.#ascent + this.#descent) / 5));
   }
 }
