@@ -34,4 +34,17 @@ export class Graph {
   getNodeAt(e, n) {
     return this.#nodes.get(e + ',' + n) || null;
   }
+
+  getNearestNode(e, n) {
+    let nearest = null;
+    let nearestDistance = Infinity;
+    for (const node of this.#nodes.values()) {
+      const distance = Math.hypot(node.e - e, node.n - n);
+      if (distance < nearestDistance) {
+        nearest = node;
+        nearestDistance = distance;
+      }
+    }
+    return nearest;
+  }
 }
