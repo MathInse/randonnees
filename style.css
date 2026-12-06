@@ -18,3 +18,9 @@ body {
 h1 {
   font-size: 20px;
 }
+#duration {
+  width: 60px;
+}
+#summary {
+  white-space: pre-line;
+}
