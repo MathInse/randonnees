@@ -1,8 +1,9 @@
 import { Loop } from './Loop.js';
 
-function findFastestPaths(start, maxDuration, forbiddenTrails) {
+const TIME_LIMIT = 2000;
+
+function findFastestDurations(start) {
   const durations = new Map();
-  const previousEdges = new Map();
   const visited = new Set();
   durations.set(start, 0);
   let current = start;
@@ -10,9 +11,8 @@ function findFastestPaths(start, maxDuration, forbiddenTrails) {
     visited.add(current);
     for (const edge of current.edges) {
       const duration = durations.get(current) + edge.duration;
-      if (!forbiddenTrails.has(edge.trailId) && duration <= maxDuration && (!durations.has(edge.to) || duration < durations.get(edge.to))) {
+      if (!durations.has(edge.to) || duration < durations.get(edge.to)) {
         durations.set(edge.to, duration);
-        previousEdges.set(edge.to, edge);
       }
     }
     current = null;
@@ -22,47 +22,49 @@ function findFastestPaths(start, maxDuration, forbiddenTrails) {
       }
     }
   }
-  return previousEdges;
-}
-
-function pathTo(previousEdges, start, node) {
-  const path = [];
-  while (node !== start) {
-    const edge = previousEdges.get(node);
-    path.unshift(edge);
-    node = edge.from;
-  }
-  return path;
-}
-
-const TIME_LIMIT = 2000;
-
-function findReturnDurations(start) {
-  const previousEdges = findFastestPaths(start, Infinity, new Set());
-  const returnDurations = new Map();
-  returnDurations.set(start, 0);
-  for (const node of previousEdges.keys()) {
-    returnDurations.set(node, new Loop(pathTo(previousEdges, start, node)).duration);
-  }
-  return returnDurations;
+  return durations;
 }
 
 export function findLoop(start, maxDuration, criterion) {
-  const previousEdges = findFastestPaths(start, maxDuration / 2, new Set());
-  let bestLoop = new Loop([]);
-  for (const node of previousEdges.keys()) {
-    const path = pathTo(previousEdges, start, node);
-    const returnPath = path.map((edge) => edge.reverse).reverse();
-    const loop = new Loop(path.concat(returnPath));
-    if (loop[criterion] > bestLoop[criterion]) {
-      bestLoop = loop;
+  const bestValues = [];
+  const previousSteps = [];
+  for (let minute = 0; minute <= maxDuration; minute++) {
+    bestValues.push(new Map());
+    previousSteps.push(new Map());
+  }
+  bestValues[0].set(start, 0);
+  for (let minute = 0; minute <= maxDuration; minute++) {
+    for (const [node, value] of bestValues[minute]) {
+      for (const edge of node.edges) {
+        const arrival = minute + edge.duration;
+        const newValue = value + edge[criterion];
+        if (arrival <= maxDuration && (!bestValues[arrival].has(edge.to) || newValue > bestValues[arrival].get(edge.to))) {
+          bestValues[arrival].set(edge.to, newValue);
+          previousSteps[arrival].set(edge.to, { edge: edge, minute: minute });
+        }
+      }
     }
   }
-  return { loop: bestLoop, complete: true };
+  let bestMinute = 0;
+  for (let minute = 1; minute <= maxDuration; minute++) {
+    if (bestValues[minute].has(start) && (bestMinute === 0 || bestValues[minute].get(start) > bestValues[bestMinute].get(start))) {
+      bestMinute = minute;
+    }
+  }
+  const edges = [];
+  let node = start;
+  let minute = bestMinute;
+  while (minute > 0) {
+    const step = previousSteps[minute].get(node);
+    edges.unshift(step.edge);
+    node = step.edge.from;
+    minute = step.minute;
+  }
+  return { loop: new Loop(edges), complete: true };
 }
 
 export function findLoopWithoutReuse(start, maxDuration, criterion) {
-  const returnDurations = findReturnDurations(start);
+  const returnDurations = findFastestDurations(start);
   const path = [];
   const usedTrails = new Set();
   const startTime = performance.now();
