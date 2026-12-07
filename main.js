@@ -3,6 +3,7 @@ import { map, clearDrawing, drawRectangle, drawLine, drawPoint } from './map.js'
 import { loadTrailsWithAltitudes } from './trails.js';
 import { Graph } from './Graph.js';
 import { findLoop, findLoopWithoutReuse, isValidLoop } from './loops.js';
+import { resetRequestCount, getRequestCount } from './requests.js';
 
 const coordinatesElement = document.getElementById('coordinates');
 const durationElement = document.getElementById('duration');
@@ -25,7 +26,12 @@ function showLoop() {
   const maxDuration = hours * 60;
   const noReuse = noReuseElement.checked;
   const criterion = criterionElement.value;
+  const computeStart = performance.now();
   const loop = noReuse ? findLoopWithoutReuse(start, maxDuration, criterion) : findLoop(start, maxDuration, criterion);
+  const computeTime = performance.now() - computeStart;
+  console.log('Calcul : critère ' + criterion + ', ' + (noReuse ? 'sans' : 'avec') + ' réutilisation, ' + hours + ' h max'
+    + ' → ' + loop.duration + ' min, ' + (loop.length / 1000).toFixed(2) + ' km, ' + Math.round(loop.ascent) + ' m'
+    + ' (' + computeTime.toFixed(1) + ' ms)');
   clearDrawing();
   drawRectangle(area);
   if (!isValidLoop(loop, start, maxDuration, noReuse)) {
@@ -53,7 +59,11 @@ async function loadAround(e, n) {
   summaryElement.textContent = '';
   statusElement.textContent = 'Chargement des chemins et des altitudes…';
   try {
+    resetRequestCount();
+    const loadStart = performance.now();
     const trails = await loadTrailsWithAltitudes(area);
+    const loadTime = (performance.now() - loadStart) / 1000;
+    console.log('Chargement : ' + getRequestCount() + ' requêtes en ' + loadTime.toFixed(2) + ' s');
     const graph = new Graph(trails);
     statusElement.textContent = trails.length + ' chemins chargés (' + graph.nodes.length + ' nœuds).';
     const node = graph.getNearestNode(e, n);

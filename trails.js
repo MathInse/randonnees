@@ -1,6 +1,7 @@
 import { Vertex } from './Vertex.js';
 import { Trail } from './Trail.js';
 import { getAltitudes } from './altitudes.js';
+import { countRequest } from './requests.js';
 
 export async function loadTrails(area) {
   const rectangle = area.xMin + ',' + area.yMin + ',' + area.xMax + ',' + area.yMax;
@@ -8,6 +9,7 @@ export async function loadTrails(area) {
   let offset = 0;
   let results;
   do {
+    countRequest();
     const response = await fetch('https://api3.geo.admin.ch/rest/services/api/MapServer/identify'
       + '?layers=all:ch.swisstopo.swisstlm3d-wanderwege'
       + '&geometryType=esriGeometryEnvelope'
