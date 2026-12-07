@@ -31,10 +31,6 @@ export class Graph {
     return Array.from(this.#nodes.values());
   }
 
-  getNodeAt(e, n) {
-    return this.#nodes.get(e + ',' + n) || null;
-  }
-
   getNearestNode(e, n) {
     let nearest = null;
     let nearestDistance = Infinity;

@@ -1,5 +1,5 @@
-import {Map, View} from 'ol';
-import TileLayer from 'ol/layer/Tile';
+import { Map, View } from 'ol';
+import TileLayer from 'ol/layer/Tile.js';
 import XYZ from 'ol/source/XYZ.js';
 import proj4 from 'proj4';
 import { register } from 'ol/proj/proj4.js';
@@ -90,8 +90,4 @@ export function drawPoint(coordinate, color, size) {
     })
   }));
   drawingSource.addFeature(feature);
-}
-
-export function zoomToArea(area) {
-  map.getView().fit([area.xMin, area.yMin, area.xMax, area.yMax], { padding: [20, 20, 20, 20] });
 }

@@ -3,6 +3,8 @@ import { Trail } from './Trail.js';
 import { getAltitudes } from './altitudes.js';
 import { countRequest } from './requests.js';
 
+const PAGE_SIZE = 200;
+
 export async function loadTrails(area) {
   const rectangle = area.xMin + ',' + area.yMin + ',' + area.xMax + ',' + area.yMax;
   let trails = [];
@@ -20,7 +22,7 @@ export async function loadTrails(area) {
       + '&sr=2056'
       + '&returnGeometry=true'
       + '&geometryFormat=geojson'
-      + '&limit=200'
+      + '&limit=' + PAGE_SIZE
       + '&offset=' + offset);
     if (!response.ok) {
       throw new Error('Erreur HTTP ' + response.status);
@@ -28,8 +30,8 @@ export async function loadTrails(area) {
     const data = await response.json();
     results = data.results;
     trails = trails.concat(results);
-    offset = offset + 200;
-  } while (results.length === 200);
+    offset = offset + PAGE_SIZE;
+  } while (results.length === PAGE_SIZE);
   return trails;
 }
 

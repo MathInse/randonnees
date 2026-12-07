@@ -5,6 +5,9 @@ import { Graph } from './Graph.js';
 import { findLoop, findLoopWithoutReuse, isValidLoop } from './loops.js';
 import { resetRequestCount, getRequestCount } from './requests.js';
 
+const AREA_HALF_SIZE = 3000;
+const MAX_START_DISTANCE = 100;
+
 const coordinatesElement = document.getElementById('coordinates');
 const durationElement = document.getElementById('duration');
 const noReuseElement = document.getElementById('noReuse');
@@ -53,7 +56,7 @@ function showLoop() {
 async function loadAround(e, n) {
   loading = true;
   start = null;
-  area = { xMin: e - 3000, yMin: n - 3000, xMax: e + 3000, yMax: n + 3000 };
+  area = { xMin: e - AREA_HALF_SIZE, yMin: n - AREA_HALF_SIZE, xMax: e + AREA_HALF_SIZE, yMax: n + AREA_HALF_SIZE };
   clearDrawing();
   drawRectangle(area);
   summaryElement.textContent = '';
@@ -67,8 +70,8 @@ async function loadAround(e, n) {
     const graph = new Graph(trails);
     statusElement.textContent = trails.length + ' chemins chargés (' + graph.nodes.length + ' nœuds).';
     const node = graph.getNearestNode(e, n);
-    if (node === null || Math.hypot(node.e - e, node.n - n) > 100) {
-      summaryElement.textContent = 'Aucun croisement à moins de 100 m : cliquez sur un croisement de chemins.';
+    if (node === null || Math.hypot(node.e - e, node.n - n) > MAX_START_DISTANCE) {
+      summaryElement.textContent = 'Aucun croisement à moins de ' + MAX_START_DISTANCE + ' m : cliquez sur un croisement de chemins.';
     } else {
       start = node;
       showLoop();
