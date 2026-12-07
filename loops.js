@@ -35,21 +35,21 @@ function pathTo(previousEdges, start, node) {
   return path;
 }
 
-export function findLoop(start, maxDuration) {
+export function findLoop(start, maxDuration, criterion) {
   const previousEdges = findFastestPaths(start, maxDuration / 2, new Set());
   let bestLoop = new Loop([]);
   for (const node of previousEdges.keys()) {
     const path = pathTo(previousEdges, start, node);
     const returnPath = path.map((edge) => edge.reverse).reverse();
     const loop = new Loop(path.concat(returnPath));
-    if (loop.length > bestLoop.length) {
+    if (loop[criterion] > bestLoop[criterion]) {
       bestLoop = loop;
     }
   }
   return bestLoop;
 }
 
-export function findLoopWithoutReuse(start, maxDuration) {
+export function findLoopWithoutReuse(start, maxDuration, criterion) {
   const previousEdges = findFastestPaths(start, maxDuration, new Set());
   let bestLoop = new Loop([]);
   for (const node of previousEdges.keys()) {
@@ -59,7 +59,7 @@ export function findLoopWithoutReuse(start, maxDuration) {
     const returnEdges = findFastestPaths(node, remainingDuration, usedTrails);
     if (returnEdges.has(start)) {
       const loop = new Loop(path.concat(pathTo(returnEdges, node, start)));
-      if (loop.length > bestLoop.length) {
+      if (loop[criterion] > bestLoop[criterion]) {
         bestLoop = loop;
       }
     }

@@ -7,6 +7,7 @@ import { findLoop, findLoopWithoutReuse, isValidLoop } from './loops.js';
 const coordinatesElement = document.getElementById('coordinates');
 const durationElement = document.getElementById('duration');
 const noReuseElement = document.getElementById('noReuse');
+const criterionElement = document.getElementById('criterion');
 const computeButton = document.getElementById('compute');
 const statusElement = document.getElementById('status');
 const summaryElement = document.getElementById('summary');
@@ -23,7 +24,8 @@ function showLoop() {
   }
   const maxDuration = hours * 60;
   const noReuse = noReuseElement.checked;
-  const loop = noReuse ? findLoopWithoutReuse(start, maxDuration) : findLoop(start, maxDuration);
+  const criterion = criterionElement.value;
+  const loop = noReuse ? findLoopWithoutReuse(start, maxDuration, criterion) : findLoop(start, maxDuration, criterion);
   clearDrawing();
   drawRectangle(area);
   if (!isValidLoop(loop, start, maxDuration, noReuse)) {
@@ -83,3 +85,4 @@ map.on('click', (event) => {
 
 computeButton.addEventListener('click', recompute);
 noReuseElement.addEventListener('change', recompute);
+criterionElement.addEventListener('change', recompute);

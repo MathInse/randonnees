@@ -19,6 +19,13 @@
         <input id="noReuse" type="checkbox">
         <label for="noReuse">Sans repasser par le même chemin</label>
       </p>
+      <p>
+        <label for="criterion">Critère :</label>
+        <select id="criterion">
+          <option value="length">La plus longue</option>
+          <option value="ascent">Le plus de dénivelé</option>
+        </select>
+      </p>
       <button id="compute">Recalculer la boucle</button>
       <p id="status">Cliquez sur un croisement de chemins.</p>
       <p id="summary"></p>
