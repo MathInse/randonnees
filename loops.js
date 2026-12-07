@@ -35,6 +35,18 @@ function pathTo(previousEdges, start, node) {
   return path;
 }
 
+const TIME_LIMIT = 2000;
+
+function findReturnDurations(start) {
+  const previousEdges = findFastestPaths(start, Infinity, new Set());
+  const returnDurations = new Map();
+  returnDurations.set(start, 0);
+  for (const node of previousEdges.keys()) {
+    returnDurations.set(node, new Loop(pathTo(previousEdges, start, node)).duration);
+  }
+  return returnDurations;
+}
+
 export function findLoop(start, maxDuration, criterion) {
   const previousEdges = findFastestPaths(start, maxDuration / 2, new Set());
   let bestLoop = new Loop([]);
@@ -46,25 +58,42 @@ export function findLoop(start, maxDuration, criterion) {
       bestLoop = loop;
     }
   }
-  return bestLoop;
+  return { loop: bestLoop, complete: true };
 }
 
 export function findLoopWithoutReuse(start, maxDuration, criterion) {
-  const previousEdges = findFastestPaths(start, maxDuration, new Set());
+  const returnDurations = findReturnDurations(start);
+  const path = [];
+  const usedTrails = new Set();
+  const startTime = performance.now();
   let bestLoop = new Loop([]);
-  for (const node of previousEdges.keys()) {
-    const path = pathTo(previousEdges, start, node);
-    const remainingDuration = maxDuration - new Loop(path).duration;
-    const usedTrails = new Set(path.map((edge) => edge.trailId));
-    const returnEdges = findFastestPaths(node, remainingDuration, usedTrails);
-    if (returnEdges.has(start)) {
-      const loop = new Loop(path.concat(pathTo(returnEdges, node, start)));
-      if (loop[criterion] > bestLoop[criterion]) {
-        bestLoop = loop;
+  let complete = true;
+
+  function explore(node, duration) {
+    if (performance.now() - startTime > TIME_LIMIT) {
+      complete = false;
+      return;
+    }
+    for (const edge of node.edges) {
+      const newDuration = duration + edge.duration;
+      if (!usedTrails.has(edge.trailId) && newDuration + returnDurations.get(edge.to) <= maxDuration) {
+        path.push(edge);
+        usedTrails.add(edge.trailId);
+        if (edge.to === start) {
+          const loop = new Loop(path);
+          if (loop[criterion] > bestLoop[criterion]) {
+            bestLoop = loop;
+          }
+        }
+        explore(edge.to, newDuration);
+        path.pop();
+        usedTrails.delete(edge.trailId);
       }
     }
   }
-  return bestLoop;
+
+  explore(start, 0);
+  return { loop: bestLoop, complete: complete };
 }
 
 export function isValidLoop(loop, start, maxDuration, noReuse) {

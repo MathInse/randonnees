@@ -30,11 +30,12 @@ function showLoop() {
   const noReuse = noReuseElement.checked;
   const criterion = criterionElement.value;
   const computeStart = performance.now();
-  const loop = noReuse ? findLoopWithoutReuse(start, maxDuration, criterion) : findLoop(start, maxDuration, criterion);
+  const result = noReuse ? findLoopWithoutReuse(start, maxDuration, criterion) : findLoop(start, maxDuration, criterion);
   const computeTime = performance.now() - computeStart;
+  const loop = result.loop;
   console.log('Calcul : critère ' + criterion + ', ' + (noReuse ? 'sans' : 'avec') + ' réutilisation, ' + hours + ' h max'
     + ' → ' + loop.duration + ' min, ' + (loop.length / 1000).toFixed(2) + ' km, ' + Math.round(loop.ascent) + ' m'
-    + ' (' + computeTime.toFixed(1) + ' ms)');
+    + ' (' + computeTime.toFixed(1) + ' ms)' + (result.complete ? '' : ' [recherche arrêtée]'));
   clearDrawing();
   drawRectangle(area);
   if (!isValidLoop(loop, start, maxDuration, noReuse)) {
@@ -49,6 +50,9 @@ function showLoop() {
       + '\nLongueur : ' + (loop.length / 1000).toFixed(2) + ' km'
       + '\nMontée : ' + Math.round(loop.ascent) + ' m'
       + '\nChemins différents : ' + loop.trailCount;
+  }
+  if (!result.complete) {
+    summaryElement.textContent = summaryElement.textContent + '\nRecherche arrêtée car trop longue : ce n\'est peut-être pas la meilleure boucle.';
   }
   drawPoint([start.e, start.n], 'red', 7);
 }
